@@ -322,7 +322,7 @@
    3) 클라우드 동기화: GitHub 비공개 Gist에 자동 백업(수정 이력 포함)
    ================================================================ */
 
-const APP_VERSION = "29";   /* 배포할 때 sw.js의 CACHE 번호와 같이 올린다 */
+const APP_VERSION = "30";   /* 배포할 때 sw.js의 CACHE 번호와 같이 올린다 */
 const KEY = "memo-todo-v2";
 const SNAP = "memo-todo-snap-";
 const SYNC_KEY = "memo-todo-sync";
@@ -454,6 +454,8 @@ window.addEventListener("hashchange", ()=>{
   if(lastRoute.view==="edit" && !(r.view==="edit" && r.id===lastRoute.id)){
     cleanupMemo(lastRoute.id);
   }
+  /* 메모를 어느 화면에서 열었는지 기억 (메모에서 다른 메모로 넘어간 경우는 알 수 없음으로) */
+  if(r.view==="edit") editFrom = lastRoute.view==="edit" ? null : lastRoute.view;
   lastRoute = r;
   render();
 });
@@ -552,6 +554,12 @@ function renderHome(){
 }
 /* 메모 화면을 앱 안에서 열었는지 기억 — 삭제 후 되돌아갈 곳을 정할 때 쓴다 */
 let editOpenedInApp = false;
+let editFrom = null;   /* 메모 화면 직전에 있던 화면 (find·today·home) */
+/* 메모하기 상단 [메모찾기] — 메모찾기에서 연 메모면 뒤로 가기와 같게(기록이 겹치지 않게), 아니면 이동 */
+function goFindFromEdit(){
+  if(editOpenedInApp && editFrom==="find") history.back();
+  else location.replace("#/find");
+}
 function openEdit(id){
   editOpenedInApp = true;
   location.hash = "#/edit/"+id;
@@ -584,7 +592,7 @@ function renderEdit(id){
   app.innerHTML = `
     <div class="topbar">
       <button class="tb-btn" onclick="history.back()"><span class="chev">‹</span> 뒤로</button>
-      <button class="tb-btn" onclick="location.replace('#/')">홈</button>
+      <button class="tb-btn" onclick="goFindFromEdit()">메모찾기</button>
       <button class="tb-btn danger" onclick="askDeleteMemo()">삭제</button>
     </div>
     <div class="screen editor-screen">
